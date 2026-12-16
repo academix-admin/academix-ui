@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Sheet } from "@academix-admin/modal-sheet";
+import { useOverlayRoute } from "@academix-admin/overlay-route";
 import {
   SearchBar,
   SearchTextContext,
@@ -36,6 +37,7 @@ function MultipleSearchViewer({
   isOpen,
   backDrop = true,
   onClose,
+  historyRoute,
   searchProp,
   layoutProp,
   children,
@@ -52,6 +54,11 @@ function MultipleSearchViewer({
 
   useInjectStyles(id, "search-viewer-styles", getSearchViewerStyles);
   const keyboardHeight = useKeyboardHeight();
+  /*
+   * Only when the consumer named a route: `useOverlayRoute` is a no-op with an empty name, and an
+   * overlay that never asked for a history entry must not acquire one.
+   */
+  useOverlayRoute(historyRoute ?? '', Boolean(historyRoute) && isOpen, onClose);
   // Escape closes the viewer and Tab stays inside it — see useModalKeys.
   useModalKeys(isOpen, onClose, id);
 

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "@academix-admin/modal-sheet";
+import { useOverlayRoute } from "@academix-admin/overlay-route";
 import {
   type ErrorProps,
   type LayoutProps,
@@ -29,6 +30,19 @@ export type SearchViewerProps<T = any, C = any> = {
   isOpen: boolean;
   backDrop?: boolean;
   onClose: () => void;
+  /**
+   * Give this overlay its own history entry under this name, so the platform's own Back (and the
+   * iOS edge-swipe, and Android's gesture) closes the SEARCH rather than the page under it.
+   *
+   * Off by default, because it changes what the back gesture does and no existing consumer asked
+   * for that. Without it, Back with the search open closes it AND leaves the page behind it.
+   *
+   * The name must be unique among overlays that can be open together, or they mistake each other's
+   * entry. Make it STABLE across page loads and the overlay can also come back after a refresh —
+   * see `useOverlayRoute` in `@academix-admin/overlay-route`, which this uses and which any
+   * component can use directly. Same prop as dialog-, bottom- and selection-viewer.
+   */
+  historyRoute?: string;
   searchProp?: SearchProps;
   loadingProp?: LoadingProps;
   noResultProp?: NoResultProps;
@@ -73,6 +87,7 @@ function SearchViewer<T = any, C = any>({
   isOpen,
   backDrop = true,
   onClose,
+  historyRoute,
   searchProp,
   loadingProp,
   noResultProp,
@@ -119,6 +134,11 @@ function SearchViewer<T = any, C = any>({
 
   useInjectStyles(id, "search-viewer-styles", getSearchViewerStyles);
   const keyboardHeight = useKeyboardHeight();
+  /*
+   * Only when the consumer named a route: `useOverlayRoute` is a no-op with an empty name, and an
+   * overlay that never asked for a history entry must not acquire one.
+   */
+  useOverlayRoute(historyRoute ?? '', Boolean(historyRoute) && isOpen, onClose);
   // Escape closes the viewer and Tab stays inside it — see useModalKeys.
   useModalKeys(isOpen, onClose, id);
 

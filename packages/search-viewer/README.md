@@ -140,6 +140,7 @@ Returns a tuple `[searchId, operations, isOpen, searchState]`:
 | `layoutProp` | `LayoutProps` | Sheet/header layout + theming. |
 | `childrenDirection` | `'vertical' \| 'horizontal'` | Result flow direction. |
 | `unmountOnClose` | `boolean` | Unmount contents when closed. |
+| `historyRoute` | `string` | Off unless set. Gives the open search its own history entry under this name, so the platform's Back (and the iOS edge swipe, Android's gesture) closes the search instead of leaving the page. Unique among overlays open together; stable across loads to restore after a refresh. Same prop as dialog-, bottom- and selection-viewer (`useOverlayRoute` from `@academix-admin/overlay-route`). `MultipleSearchViewer` takes it too. |
 | `zIndex` / `maxHeight` / `minHeight` | — | Presentation sizing. |
 
 `MultipleSearchViewer` and `EachViewer` build on the same engine for multi-select
