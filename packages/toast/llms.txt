@@ -1,0 +1,36 @@
+# @academix-admin/toast
+
+> React toasts: one ToastProvider near the root, useToast() anywhere under it. One toast per id
+> (showing an id that is up replaces it), timers that belong to their toast and pause on hover/focus,
+> error/warning announced as alerts, info/success as status. Styled by --ax-toast-* CSS variables.
+> Version 0.1.0. Peer: react, react-dom >= 18.
+
+import { ToastProvider, useToast, TOAST_CSS } from '@academix-admin/toast';
+
+## API (exact names; do not invent others)
+
+<ToastProvider placement?: 'top'|'bottom' = 'top' duration?: number = 4000 max?: number = 3
+  theme?: 'light'|'dark' = 'light' closeLabel?: string = 'Close' label?: string = 'Notifications'
+  classNames?: { viewport, toast, icon, body, title, message, action, close }>{children}</ToastProvider>
+
+useToast(): { show(options): string; dismiss(id: string): void; clear(): void }   // throws outside a provider
+
+options: { message: ReactNode (required); title?: ReactNode; tone?: 'info'|'success'|'warning'|'error' = 'info';
+  id?: string; icon?: ReactNode | null; duration?: number (ms, 0 = until closed);
+  action?: { label: ReactNode; onClick(): void }; onDismiss?(): void }
+
+Parts (public class names): .ax-toast-viewport[data-placement][data-theme] .ax-toast[data-tone]
+  .ax-toast__icon .ax-toast__body .ax-toast__title .ax-toast__message .ax-toast__action .ax-toast__close
+
+CSS variables: --ax-toast-bg --ax-toast-fg --ax-toast-muted --ax-toast-border --ax-toast-hover
+  --ax-toast-radius --ax-toast-shadow --ax-toast-width --ax-toast-offset --ax-toast-gap --ax-toast-z --ax-toast-font
+  --ax-toast-{error,success,warning,info} and --ax-toast-{error,success,warning,info}-soft
+
+## Rules
+
+- Mount ToastProvider once. Pass `theme` from your app's theme and `closeLabel` translated.
+- Give a form's errors one fixed id (e.g. 'login-error') so repeated failures replace, never stack.
+- Toasts are for short, non-blocking news. A decision the person must make is a dialog, not a toast.
+- Keep messages to a sentence that says what happened and what to do; no "Error!!!".
+- Theme with the CSS variables, not by overriding .ax-toast selectors' internals.
+- Tests: use fake timers; a toast leaves after `duration` ms unless hovered or focused.

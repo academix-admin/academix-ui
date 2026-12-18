@@ -18,6 +18,7 @@ const PARTS = {
   'scroll-date-picker': ['date-picker-container', 'pickers-wrapper', 'wheel-column', 'wheel-item', 'quick-buttons', 'quick-button'],
   'search-viewer': ['search-viewer-search', 'search-viewer-search-back-button', 'search-viewer-search-clear-button', 'search-viewer-fullscreen-search', 'search-viewer-content', 'search-viewer-loading', 'search-viewer-no-results', 'search-viewer-error'],
   'selection-viewer': ['selection-viewer-header', 'selection-viewer-drag-handle', 'selection-viewer-cancel', 'selection-viewer-search', 'selection-viewer-search-back-button', 'selection-viewer-search-clear-button', 'selection-viewer-fullscreen-search', 'selection-viewer-content', 'selection-viewer-loading', 'selection-viewer-no-results', 'selection-viewer-error'],
+  toast: ['ax-toast-viewport', 'ax-toast', 'ax-toast__icon', 'ax-toast__body', 'ax-toast__title', 'ax-toast__message', 'ax-toast__action', 'ax-toast__close'],
   'modal-sheet': ['react-modal-sheet-backdrop', 'react-modal-sheet-container', 'react-modal-sheet-header-container', 'react-modal-sheet-content', 'react-modal-sheet-content-scroller'],
 };
 

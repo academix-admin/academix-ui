@@ -15,5 +15,6 @@
   "selection-viewer": 7680,
   "side-drawer": 2560,
   "sidebar": 5632,
-  "state-stack": 16384
+  "state-stack": 16384,
+  "toast": 4096
 }
