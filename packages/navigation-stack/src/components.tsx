@@ -444,6 +444,41 @@ const _backKeptBy = new WeakMap<Event, string | null>();
  * registered, and the answer depends on the depth of the tab on screen, which the keeping tab then
  * changes. Asked twice, it could answer twice; cached on the event, every stack hears the same.
  */
+/*
+ * A STACK IS DISPOSED A MICROTASK AFTER IT UNMOUNTS, unless it mounts again first.
+ *
+ * React's StrictMode (every Next.js app in development) mounts a component, unmounts it and mounts
+ * it again within the same commit. Disposing on that first unmount deleted the stack's registry
+ * entry; the remount made a new one, while the stack's api (made once, in a memo) kept writing to
+ * the old one. Pushes went to the old entry and the popstate handler read the new one, so browser
+ * Back changed the URL and left the page on screen (academix-web's login and sign-up, 20 Dec).
+ *
+ * A disposal now waits for the current task's microtasks, and a mount of the same id in that time
+ * cancels it: StrictMode's remount, which is synchronous, keeps the entry. A real unmount still
+ * disposes before anything else runs (a timer would let the next page write the URL first, and the
+ * late disposal would then rewrite it).
+ */
+const pendingDisposals = new Map<string, { cancelled: boolean }>();
+
+function scheduleDispose(id: string, dispose: () => void) {
+  cancelPendingDispose(id);
+  const ticket = { cancelled: false };
+  pendingDisposals.set(id, ticket);
+  queueMicrotask(() => {
+    if (ticket.cancelled) return;
+    if (pendingDisposals.get(id) === ticket) pendingDisposals.delete(id);
+    dispose();
+  });
+}
+
+function cancelPendingDispose(id: string) {
+  const ticket = pendingDisposals.get(id);
+  if (ticket) {
+    ticket.cancelled = true;
+    pendingDisposals.delete(id);
+  }
+}
+
 function tabKeepingBack(event: PopStateEvent, groupContext: GroupNavigationContextType | null): string | null {
   if (!groupContext?.backStaysInTab) return null;
   if (_backKeptBy.has(event)) return _backKeptBy.get(event) ?? null;
@@ -1218,6 +1253,8 @@ export default function NavigationStack(props: {
   }, [id]);
 
   useIsomorphicLayoutEffect(() => {
+    // Mounted again before the last unmount's disposal ran (StrictMode): keep the entry the api uses.
+    cancelPendingDispose(id);
     const registry = getRegistry();
     let regEntry = registry.get(id);
     if (!regEntry) {
@@ -1612,7 +1649,7 @@ export default function NavigationStack(props: {
       if (syncHistory) {
         window.removeEventListener('popstate', handlePopState);
       }
-      if (autoDispose && !groupContext) api.dispose();
+      if (autoDispose && !groupContext) scheduleDispose(id, () => api.dispose());
     };
   }, [id, mergedNavLink, syncHistory, autoDispose, api, persist, groupContext]);
 

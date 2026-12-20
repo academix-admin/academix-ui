@@ -68,6 +68,11 @@ export function PinInput({
     return length - 1; // all full → last field
   };
 
+  /*
+   * Focus moves between boxes in one visible row, so it never scrolls (`preventScroll`). A plain
+   * focus() let the browser scroll the box into view after every digit; on a phone that panned the
+   * visible viewport, and a keyboard-safe frame following it made the page jump with each digit.
+   */
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     const digit = e.target.value.replace(/\D/g, '').slice(-1);
 
@@ -83,7 +88,7 @@ export function PinInput({
     // Auto-advance only if digit is valid and index < allowed position
     if (digit && index < length - 1 && index < allowedIndex) {
       const next = e.target.nextElementSibling as HTMLInputElement | null;
-      next?.focus();
+      next?.focus({ preventScroll: true });
     }
   };
 
@@ -94,7 +99,7 @@ export function PinInput({
     if (error && value.length === length) {
       onChange('');
       const els = e.currentTarget.parentElement!.querySelectorAll('input');
-      (els[0] as HTMLInputElement).focus();
+      (els[0] as HTMLInputElement).focus({ preventScroll: true });
       return;
     }
 
@@ -106,7 +111,7 @@ export function PinInput({
     // If current field already empty → move back
     if (!domValues[index] && index > 0) {
       const prev = els[index - 1] as HTMLInputElement;
-      prev.focus();
+      prev.focus({ preventScroll: true });
     }
 
     // Clear current char (and everything after) and update parent state
@@ -140,7 +145,7 @@ export function PinInput({
 
     // Prevent skipping ahead
     if (index > allowedIndex) {
-      (els[allowedIndex] as HTMLInputElement).focus();
+      (els[allowedIndex] as HTMLInputElement).focus({ preventScroll: true });
     }
   };
 
