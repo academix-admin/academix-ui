@@ -1,5 +1,13 @@
 # @academix-admin/pin-input
 
+## 0.2.2
+
+### Patch Changes
+
+- 8025ef8: Moving between boxes never scrolls: every focus PinInput makes itself passes `preventScroll`. A plain
+  focus() let the browser scroll the box into view after each digit, and on a phone the page jumped with
+  every digit (academix-web sign-up). Test: `focus-no-scroll.test.tsx`.
+
 ## 0.2.1
 
 ### Patch Changes
