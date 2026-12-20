@@ -170,7 +170,7 @@ export default function App() {
 | `additionalNavLinks` | `NavigationMap[]` | `[]` | Merge extra route maps (lower priority). |
 | `componentTags` | `Record<string, NavigationMap>` | `{}` | Tag-organized component registries. |
 | `className` / `style` | — | — | Applied to the stack container. |
-| `onExitStack` | `() => void` | — | Called when the root is popped. |
+| `onExitStack` | `() => void` | — | Called when the root is popped, **instead of** the default leave (the parent stack's pop, or `history.back()`). A handler that only cleans up leaves an empty stack on screen; it must leave the page itself. |
 | `historyPush` | `boolean` | `true` | Whether a push writes a real browser history entry, so the platform's Back and the edge-swipe step through the stack. `false` overwrites the current entry instead. Only meaningful with `syncHistory`. |
 | `redirect` | `RedirectFn` | — | Runs BEFORE guards on every `push` / `replace` / `go` and on deep links. Return a target to send the navigation elsewhere, or `null` to let it through. See below. |
 | `routeOptions` | `Record<string, { redirect?: RedirectFn }>` | — | The same thing per route, for when only one page needs it. |
