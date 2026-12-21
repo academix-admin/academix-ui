@@ -281,6 +281,14 @@ export default function NavigationBar({
   const [hidden, setHidden] = useState(false);
   const [fabClicked, setFabClicked] = useState(false);
   const prevScroll = useRef(0);
+  /**
+   * Typing: a text field has focus, or the page says a keyboard is open (`html[data-ax-keyboard="open"]`,
+   * set by navigation-stack's ViewportInsetsProvider). Opening a keyboard scrolls the page to show the
+   * field; in autohide mode that read as "scrolled down" and hid the bar, and closing the keyboard
+   * rarely scrolls back up, so the bar stayed hidden behind the floating button. Scroll while typing no
+   * longer hides it, and the bar comes back when typing ends.
+   */
+  const typing = useRef(false);
   /** Which page last reported a scroll, so a change of page can reset the bar. */
   const lastSource = useRef<string | null>(null);
 
@@ -355,6 +363,10 @@ export default function NavigationBar({
     }
 
     if (mode === 'autohide') {
+      if (typing.current) {
+        prevScroll.current = current;
+        return;
+      }
       // Ignore repeat events at the same position. Scroll can be broadcast more than
       // once per frame (e.g. a page wrapper relayed by two sources); a duplicate at
       // the same position would compute `current > prevScroll` as false and wrongly
@@ -421,6 +433,32 @@ export default function NavigationBar({
     };
   }, [onScroll, mode]);
 
+
+  // Typing (see `typing`): follow focus in text fields and the keyboard attribute; show the bar when it ends.
+  useEffect(() => {
+    if (mode !== 'autohide' || typeof document === 'undefined') return;
+    const editable = (el: Element | null) =>
+      !!el && (el instanceof HTMLTextAreaElement || (el as HTMLElement).isContentEditable ||
+        (el instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'submit', 'reset', 'range', 'color', 'file', 'image'].includes(el.type)));
+    const keyboardOpen = () => document.documentElement.getAttribute('data-ax-keyboard') === 'open';
+    const update = () => {
+      const now = editable(document.activeElement) || keyboardOpen();
+      if (typing.current && !now) setHidden(false);
+      typing.current = now;
+    };
+    // focusout fires before the next element takes focus; read the result on the next frame.
+    const onFocusOut = () => requestAnimationFrame(update);
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', onFocusOut);
+    const observer = typeof MutationObserver !== 'undefined' ? new MutationObserver(update) : null;
+    observer?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ax-keyboard'] });
+    update();
+    return () => {
+      document.removeEventListener('focusin', update);
+      document.removeEventListener('focusout', onFocusOut);
+      observer?.disconnect();
+    };
+  }, [mode]);
 
   // If no scroll events arrive after mount, ensure nav is visible for non-scrollable pages.
   useEffect(() => {
