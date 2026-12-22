@@ -121,6 +121,14 @@ export interface ScaffoldProps {
    * Off by default (1.10.0).
    */
   snap?: boolean;
+  /**
+   * With `appBarBehavior="scroll"`: room kept above the content, under the travelling bar (a px
+   * number or any CSS length). It is part of the page, not the bar, so once the bar has gone (snapped
+   * away or scrolled past) the first section still sits this far from the top instead of touching
+   * it, and nothing is fixed over the content. Take the same amount off the bar's own bottom space
+   * to keep the gap you have when the bar shows. Default none (1.15.0).
+   */
+  contentInset?: number | string;
   /** Pinned bottom bar (rides above the keyboard). Never scrolls. */
   bottomBar?: React.ReactNode;
   /** Page body. Wrapped in a ColumnBody scroll region unless `scroll={false}`. */
@@ -151,6 +159,7 @@ export function Scaffold({
   appBar,
   appBarBehavior = 'pinned',
   snap = false,
+  contentInset,
   bottomBar,
   children,
   scroll = true,
@@ -193,6 +202,9 @@ export function Scaffold({
             <div ref={barRef} className="navstack-scaffold__bar navstack-scaffold__bar--travels" style={{ flex: '0 0 auto' }}>
               {appBar}
             </div>
+          )}
+          {travels && contentInset != null && contentInset !== 0 && contentInset !== '' && (
+            <div className="navstack-scaffold__inset" aria-hidden="true" style={{ flex: '0 0 auto', height: contentInset }} />
           )}
           {children}
         </ColumnBody>

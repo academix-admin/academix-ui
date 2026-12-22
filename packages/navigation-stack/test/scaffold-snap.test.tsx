@@ -98,3 +98,30 @@ describe('Scaffold snap', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 });
+
+describe('Scaffold contentInset', () => {
+  it('keeps room above the content, part of the page, under a travelling bar', () => {
+    const { container } = render(
+      <Scaffold appBar={<header>Title</header>} appBarBehavior="scroll" snap contentInset={16}>
+        <div>Body</div>
+      </Scaffold>,
+    );
+    const bar = container.querySelector('.navstack-scaffold__bar--travels') as HTMLElement;
+    const inset = container.querySelector('.navstack-scaffold__inset') as HTMLElement;
+    expect(inset).not.toBeNull();
+    expect(inset.style.height).toBe('16px');
+    // In the scroll body, straight after the bar: it scrolls with the page and stays once the bar has gone.
+    expect(bar.nextElementSibling).toBe(inset);
+  });
+
+  it('takes a CSS length, and adds nothing to a pinned bar or when unset', () => {
+    const a = render(
+      <Scaffold appBar={<header>Title</header>} appBarBehavior="scroll" contentInset="1rem"><div /></Scaffold>,
+    );
+    expect((a.container.querySelector('.navstack-scaffold__inset') as HTMLElement).style.height).toBe('1rem');
+    const b = render(<Scaffold appBar={<header>Title</header>} contentInset={16}><div /></Scaffold>);
+    expect(b.container.querySelector('.navstack-scaffold__inset')).toBeNull();
+    const c = render(<Scaffold appBar={<header>Title</header>} appBarBehavior="scroll"><div /></Scaffold>);
+    expect(c.container.querySelector('.navstack-scaffold__inset')).toBeNull();
+  });
+});
