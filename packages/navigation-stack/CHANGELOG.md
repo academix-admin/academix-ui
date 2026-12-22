@@ -1,5 +1,12 @@
 # @academix-admin/navigation-stack
 
+## 1.15.0
+
+### Minor Changes
+
+- 025a8ff: Scaffold `contentInset`: room above the content under a travelling app bar, part of the page, so once the bar has snapped away the first section never touches the top edge and nothing is fixed over the content.
+- 5cc78b2: Sections go there every time: a tab coming back into view no longer puts its remembered scroll back over a section that was just asked for (it worked only the first time, before the tab had a remembered position).
+
 ## 1.14.0
 
 ### Minor Changes
