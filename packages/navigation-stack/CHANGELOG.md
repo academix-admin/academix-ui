@@ -1,5 +1,13 @@
 # @academix-admin/navigation-stack
 
+## 1.14.0
+
+### Minor Changes
+
+- 887e755: Sections: go to a part of a page, not just the page. `useNavSection(id)` marks an element;
+  `requestNavSection(id)` (or `nav.goToGroupId(group, { section })`) scrolls it into view once it is on
+  screen, waiting for a hidden tab to show. Additive: `goToGroupId` takes an optional second argument.
+
 ## 1.13.2
 
 ### Patch Changes
