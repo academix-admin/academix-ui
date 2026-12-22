@@ -31,6 +31,7 @@ export {
   pageScrollerOf,
 } from './scroll';
 export { revealInRow, sidewaysScrollerOf, useRevealTappedInRows } from './scroll/row-reveal';
+export { requestNavSection, useNavSection, pendingNavSection } from './scroll/sections';
 export type { RevealInRowOptions } from './scroll/row-reveal';
 export type {
   UseScrollEventsHandlers,

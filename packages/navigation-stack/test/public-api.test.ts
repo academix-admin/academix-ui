@@ -70,6 +70,10 @@ const PUBLIC_EXPORTS = [
   'useScrollIntoViewBelow',
   'pageScrollerOf',
   'revealInRow',
+  // 1.14.0: go to a part of a page.
+  'requestNavSection',
+  'useNavSection',
+  'pendingNavSection',
   'sidewaysScrollerOf',
   'useRevealTappedInRows',
 

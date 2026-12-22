@@ -459,6 +459,26 @@ nothing else. Smooth unless the person prefers reduced motion. What counts as th
 control that was tapped (`button`, link, `role="tab"`/`option`/`radio`/`button`, `label`, or
 anything marked `data-reveal`), not the icon inside it.
 
+## Sections: go to a part of a page
+
+A page marks a part of itself; anyone can then send people straight to it, across tabs.
+
+```tsx
+// On the Rewards page
+const friendsRef = useNavSection<HTMLElement>('friends');
+return <section ref={friendsRef} style={{ scrollMarginTop: 16 }}>…</section>;
+
+// From Home: switch tab, then scroll to Friends once it is on screen
+await nav.goToGroupId('rewards-stack', { section: 'friends' });
+// or, within the same tab
+requestNavSection('friends');
+```
+
+The request waits for the element to be visible (a tab that is still hidden shows a few frames
+later), scrolls it into view once (smoothly, or instantly under reduced motion), and is then spent.
+Give the element `scroll-margin-top` when a header sits over the page. `pendingNavSection()` reads the
+waiting request (tests, devtools).
+
 ## Scroll restoration
 
 Each page's scroll position is captured as you scroll and restored when you return to it.

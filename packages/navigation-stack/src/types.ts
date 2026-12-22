@@ -342,7 +342,8 @@ export type NavStackAPI<K extends string = string> = {
   isActiveStack: () => boolean;
   isInGroup: () => boolean;
   getGroupId: () => string | null;
-  goToGroupId(groupId: string): Promise<NavStackAPI>;
+  /** Switch to a tab; `section` then scrolls that page to a part marked with `useNavSection`. */
+  goToGroupId(groupId: string, options?: { section?: string }): Promise<NavStackAPI>;
   addOnCreate: (handler: LifecycleHandler) => () => void;
   addOnDispose: (handler: LifecycleHandler) => () => void;
   addOnPause: (handler: LifecycleHandler) => () => void;

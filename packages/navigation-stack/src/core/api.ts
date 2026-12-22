@@ -1,4 +1,5 @@
 import type { GuardFn, MiddlewareFn, NavActionResult, NavParams, NavStackAPI, NavigationMap, ObjectOptions, RedirectFn, RedirectTarget, StackChangeListener, StackEntry } from '../types';
+import { requestNavSection } from '../scroll/sections';
 import { DEFAULT_MAX_STACK_SIZE } from '../constants';
 import { EnhancedLifecycleManager, PageMemoryManager, TransitionManager } from './managers';
 import { _currentPageUidByStack, toGroupRef } from './contexts';
@@ -1479,7 +1480,7 @@ export function createApiFor(id: string, navLink: NavigationMap, syncHistory: bo
       return groupContext ? groupContext.getGroupId() : null;
     },
 
-    goToGroupId(groupId: string): Promise<NavStackAPI> {
+    goToGroupId(groupId: string, options?: { section?: string }): Promise<NavStackAPI> {
       if (!groupContext) {
         return Promise.reject(new Error(`Stack ${id} is not in a group`));
       }
@@ -1497,6 +1498,7 @@ export function createApiFor(id: string, navLink: NavigationMap, syncHistory: bo
         if (!success) {
           throw new Error(`Failed to switch to group ${groupId}`);
         }
+        if (options?.section) requestNavSection(options.section);
 
         return targetApi;
       });
