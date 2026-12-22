@@ -65,6 +65,41 @@ const bar = useAppShellBar(); // { hidden, height, mode } | null: move a floatin
 
 `useAppShellBar` re-renders only the component that reads it, never the shell. It's `null` until the bar reports. On a wide screen there is no bar, and it reports itself hidden.
 
+## Floating action (0.2.0)
+
+A page's one main action, always in reach and never under the tab bar. It sits above the bar while
+the bar shows, takes the bar's place when the bar hides (`mode: 'autohide'`), and moves with the
+bar's slide. It hides while the keyboard is up and clears a desktop scrollbar. On a wide screen,
+with no bar, it sits at the foot of the page.
+
+```tsx
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
+
+// A page's main action: centred and wide.
+<FloatingAction label="Join for 300" onClick={join} align="center" wide loading={joining} />
+// A way to another screen from a list: a pill in the corner.
+<FloatingAction label="Count" icon={<CountIcon />} onClick={openCount} />
+
+// At the end of the page, so its last content scrolls clear of the pill.
+<FloatingActionSpacer />
+```
+
+| Prop | Default | |
+|---|---|---|
+| `label`, `onClick` | | What the tap does, in words |
+| `icon`, `caption` | | An icon before the label; a smaller line above it |
+| `disabled`, `loading` | `false` | No taps; `loading` shows a spinner and sets `aria-busy` |
+| `align` | `'end'` | `'end'`: the corner. `'center'`: the middle of the foot |
+| `wide`, `maxWidth` | `false`, `520px` | As wide as the page allows, for a main action |
+| `className`, `style`, `ariaLabel` | | |
+
+Colours come from `--ax-shell-accent` and `--ax-shell-on-accent`; the shadow from
+`--ax-shell-fab-shadow`. While the bar is hidden, its own floating button holds the bottom-left
+corner, so a wide pill starts after it (`--ax-shell-fab-clear`, default 84px). The pill is under the
+bar in z-order (40 against 50), so the tabs are never blocked. `useFloatingActionPlace()` returns
+`{ bottom, barButtonOut }` for anything else that must sit at the bar's line. It works outside an
+`<AppShell>` too, 16px from the foot.
+
 ## Props
 
 | Prop | Default | |

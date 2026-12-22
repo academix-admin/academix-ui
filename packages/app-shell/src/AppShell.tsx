@@ -91,6 +91,11 @@ interface ShellContext {
 const Ctx = createContext<ShellContext | null>(null);
 
 /** The shell around this component: the tab on screen, and a way to open another. */
+/** Whether this renders inside an <AppShell> (for parts that work with or without one). Internal. */
+export function useInAppShell(): boolean {
+  return useContext(Ctx) !== null;
+}
+
 export function useAppShell(): { active: string; setActive: (id: string) => void; immersive: boolean } {
   const c = useContext(Ctx);
   if (!c) throw new Error('useAppShell must be used inside <AppShell>.');

@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import * as api from '../src';
 
-const PUBLIC_EXPORTS = ['AppShell', 'useAppShell', 'useAppShellBar'];
+const PUBLIC_EXPORTS = ['AppShell', 'useAppShell', 'useAppShellBar', 'FloatingAction', 'FloatingActionSpacer', 'useFloatingActionPlace'];
 
 describe('public API', () => {
   it('exports exactly what the README documents', () => {
