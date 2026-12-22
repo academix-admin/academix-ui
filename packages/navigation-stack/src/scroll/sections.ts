@@ -21,6 +21,22 @@ export function requestNavSection(sectionId: string): void {
   listeners.forEach((l) => l());
 }
 
+/**
+ * The section that was just brought into view, and when (1.15.0). A tab coming back into view keeps
+ * putting its remembered scroll back for a moment (scroll restoration); without this, that undid the
+ * jump whenever the tab already had a remembered position, so "go to Friends" worked once and then
+ * never again.
+ */
+let claimed: { el: HTMLElement; at: number } | null = null;
+const CLAIM_MS = 1500;
+
+/** True while a section just shown inside `container` owns its scroll; restoration stands down. */
+export function sectionClaims(container: Element | null | undefined): boolean {
+  if (!claimed || !container) return false;
+  if (Date.now() - claimed.at > CLAIM_MS) { claimed = null; return false; }
+  return container === claimed.el || container.contains(claimed.el);
+}
+
 /** The section waiting to be shown, if any (for tests and devtools). */
 export function pendingNavSection(): string | null {
   return pending;
@@ -52,6 +68,7 @@ export function useNavSection<T extends HTMLElement = HTMLElement>(sectionId: st
           return;
         }
         pending = null;
+        claimed = { el, at: Date.now() };
         el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
       };
       attempt();

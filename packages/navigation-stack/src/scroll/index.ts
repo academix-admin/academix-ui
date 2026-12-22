@@ -2,6 +2,7 @@ import type { ScrollBroadcastEvent, ScrollListener, NavStackAPI, RenderRecord, S
 import type { GroupNavigationContextType } from '../core/contexts';
 import { CurrentPageContext } from '../core/contexts';
 import { getRegistry } from '../core/registry';
+import { sectionClaims } from './sections';
 // Scroll broadcast + unified scroll restoration.
 import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, Suspense, lazy } from 'react';
 import type { ComponentType, ReactNode, ReactElement } from 'react';
@@ -878,6 +879,12 @@ export function useUnifiedScrollRestoration(
       const restoreScroll = (): boolean => {
         const container = getScrollableContainer(uid);
         if (!container) return false;
+        // A section was just asked for in this page (1.15.0): it owns the scroll now, like a hand.
+        if (sectionClaims(container)) {
+          userMoved = true;
+          restoringUntil.delete(scrollKey);
+          return true;
+        }
         if (!hold.detach) {
           const stop = () => {
             userMoved = true;

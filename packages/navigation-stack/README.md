@@ -477,7 +477,7 @@ requestNavSection('friends');
 
 The request waits for the element to be visible (a tab that is still hidden shows a few frames
 later), scrolls it into view once (smoothly, or instantly under reduced motion), and is then spent.
-Give the element `scroll-margin-top` when a header sits over the page. `pendingNavSection()` reads the
+For a moment after it scrolls, the section owns its page's scroll: a tab coming back into view does not put its remembered position back over it, so it works every time, not only the first (1.15.0). Give the element `scroll-margin-top` when a header sits over the page. `pendingNavSection()` reads the
 waiting request (tests, devtools).
 
 ## Scroll restoration
