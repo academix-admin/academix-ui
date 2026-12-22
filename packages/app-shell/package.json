@@ -1,6 +1,6 @@
 {
   "name": "@academix-admin/app-shell",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A phone-app shell for React: one navigation stack per tab, a tab bar on phones and a sidebar on wide screens, keyboard-safe sizing, safe areas, and tap-again-to-go-home — from one component.",
   "keywords": [
     "react",

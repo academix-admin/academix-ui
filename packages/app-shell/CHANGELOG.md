@@ -1,5 +1,12 @@
 # @academix-admin/app-shell
 
+## 0.2.0
+
+### Minor Changes
+
+- f9b4c4e: FloatingAction and FloatingActionSpacer: a page's main action at the tab bar's line, above the bar while it shows and in its place once it hides, hidden while typing, clear of a desktop scrollbar and of the bar's own floating button; `useFloatingActionPlace()` for anything else that sits at that line.
+- 5318822: `pageFoot`: the same room at the foot of every page in the shell (the tab bar or its floating button, whichever reaches higher, plus 16px; 32px on wide screens), so no page ends under them. Opt-in.
+
 ## 0.1.0
 
 ### Minor Changes
