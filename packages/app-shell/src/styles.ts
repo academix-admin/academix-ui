@@ -7,7 +7,7 @@
  * CSS, or add classes through `classNames`. Colours are CSS variables (see `README.md`), so a theme
  * switch is a variable change, never a re-render.
  */
-export function shellCss(id: string, breakpoint: number, keyboardSafe: boolean): string {
+export function shellCss(id: string, breakpoint: number, keyboardSafe: boolean, pageFoot = false): string {
   const at = `[data-ax-shell="${id.replace(/"/g, '')}"]`;
   return `
 ${at}{position:fixed;left:0;right:0;display:flex;flex-direction:column;overflow:hidden;background:var(--ax-shell-bg,#f6f7f8);
@@ -19,5 +19,7 @@ ${at} .ax-shell__bar{flex:none;padding-bottom:env(safe-area-inset-bottom,0px);ba
 @media (min-width:${breakpoint + 1}px){${at} .ax-shell__bar{display:none}}
 @media (max-width:${breakpoint}px){${at} .ax-shell__side{display:none}}
 ${keyboardSafe ? `html[data-ax-keyboard='open'] ${at} .ax-shell__bar{display:none}` : ''}
+${pageFoot ? `${at} .ax-shell__stacks .navstack-column-body::after,${at} .ax-shell__stacks .navstack-page:not(:has(.navstack-column-body))::after{content:'';display:block;flex:none;height:var(--ax-shell-page-foot,calc(max(var(--nav-height,72px),72px) + 16px))}
+@media (min-width:${breakpoint + 1}px){${at} .ax-shell__stacks .navstack-column-body::after,${at} .ax-shell__stacks .navstack-page:not(:has(.navstack-column-body))::after{height:var(--ax-shell-page-foot-wide,32px)}}` : ''}
 `;
 }

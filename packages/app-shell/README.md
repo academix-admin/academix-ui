@@ -100,6 +100,14 @@ bar in z-order (40 against 50), so the tabs are never blocked. `useFloatingActio
 `{ bottom, barButtonOut }` for anything else that must sit at the bar's line. It works outside an
 `<AppShell>` too, 16px from the foot.
 
+## Room at the foot of every page (0.2.0)
+
+`<AppShell pageFoot>` gives every page in the shell the same room at its end, so the last content is
+never under the tab bar or the bar's floating button. On a phone that is the taller of the two plus
+16px; on a wide screen, 32px. It is added as a last spacer in whichever element scrolls (a page's
+`ColumnBody`, else the page itself), so pages no longer pad themselves with `var(--nav-height)`.
+Change it with `--ax-shell-page-foot` and `--ax-shell-page-foot-wide`. Off by default.
+
 ## Props
 
 | Prop | Default | |

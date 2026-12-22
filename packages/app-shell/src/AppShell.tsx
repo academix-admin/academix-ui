@@ -67,6 +67,13 @@ export interface AppShellProps {
   reselectToRoot?: boolean;
   /** A card tapped in a sideways row scrolls fully into view (navigation-stack). Default true. */
   revealTappedInRows?: boolean;
+  /**
+   * Room at the foot of every page in the shell (0.2.0), so the end of a page is never under the tab
+   * bar or the bar's floating button: the taller of the two, plus 16px, on a phone; 32px on a wide
+   * screen. Added as a last spacer in whichever element scrolls (a page's ColumnBody, else the page),
+   * so pages stop padding themselves. Off by default; set `--ax-shell-page-foot` to change the room.
+   */
+  pageFoot?: boolean;
   /** Keep each tab's pages across a reload (navigation-stack). Default true. */
   persist?: boolean;
   /** The phone's Back pops the page of the tab on screen, never another tab's. Default true. */
@@ -183,6 +190,7 @@ export function AppShell({
   revealFocusedField = true,
   reselectToRoot = true,
   revealTappedInRows = true,
+  pageFoot = false,
   persist = true,
   backStaysInTab = true,
   navigationBar,
@@ -232,7 +240,7 @@ export function AppShell({
 
   return (
     <Ctx.Provider value={context}>
-      <style data-ax-shell-style={id} dangerouslySetInnerHTML={{ __html: shellCss(id, breakpoint, keyboardSafe) }} />
+      <style data-ax-shell-style={id} dangerouslySetInnerHTML={{ __html: shellCss(id, breakpoint, keyboardSafe, pageFoot) }} />
       {keyboardSafe && <ViewportInsetsProvider revealFocusedField={revealFocusedField} />}
       <div
         data-ax-shell={id}

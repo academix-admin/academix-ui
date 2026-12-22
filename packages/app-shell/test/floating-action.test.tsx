@@ -65,3 +65,16 @@ describe('FloatingAction', () => {
     expect((container.firstChild as HTMLElement).style.height).toBe('84px');
   });
 });
+
+describe('AppShell pageFoot', () => {
+  it('gives every page the same room at its foot, only when asked', () => {
+    const { unmount } = render(<AppShell tabs={tabs(<p>page</p>)} pageFoot />);
+    const css = document.querySelector('style[data-ax-shell-style]')?.textContent ?? '';
+    expect(css).toContain('.navstack-column-body::after');
+    expect(css).toContain(':not(:has(.navstack-column-body))::after');
+    expect(css).toContain('--ax-shell-page-foot');
+    unmount();
+    render(<AppShell tabs={tabs(<p>page</p>)} />);
+    expect(document.querySelector('style[data-ax-shell-style]')?.textContent ?? '').not.toContain('::after');
+  });
+});
