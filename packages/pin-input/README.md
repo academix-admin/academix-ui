@@ -26,7 +26,8 @@ import { PinInput } from '@academix-admin/pin-input';
 - `value` and `onChange(value)` hold the whole code, and `length` sets how many boxes (default 6).
 - Only digits are taken, typed or pasted. Pasting a full code fills every box. Typing moves to the next box, and Backspace goes back.
 - `error` turns on `classNames.containerError`. `loading` (a verify in flight) disables the boxes and turns on `classNames.containerLoading`.
-- `mask` shows `*` for each digit unless `revealed` is set. Use it for PINs.
+- `mask` shows `*` for each digit unless `revealed` is set. Use it for PINs. While hidden, the boxes carry no
+  digits-only `pattern` (they hold `*`), so a `<form>` around them submits normally.
 - `autoFocus` (default `true`) focuses the first box on mount, unless `error` is set.
 - `inputProps` is spread onto every box, for example to stop password managers offering to fill them, `data-*` attributes included.
 - **Parts (`PinInputClassNames`):** `container`, `containerError`, `containerLoading` and `input`. `className` is a shortcut for `container`.

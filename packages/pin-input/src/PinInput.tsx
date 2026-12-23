@@ -166,7 +166,10 @@ export function PinInput({
           key={index}
           type="text"
           inputMode="numeric"
-          pattern="[0-9]*"
+          // A hidden box holds `*`, which "[0-9]*" refuses: a form around it would never submit
+          // ("Please match the requested format") until the PIN was revealed. Digits-only applies
+          // while the digits are what the box holds.
+          pattern={mask && !revealed ? undefined : '[0-9]*'}
           maxLength={1}
           value={display(index)}
           onChange={(e) => handleChange(e, index)}
