@@ -121,6 +121,44 @@ describe('overlay-route', () => {
     expect(isOverlayClaimed('sheet:one'), 'and it stops claiming to be on screen').toBe(false);
   });
 
+  it('settles only at boot: a sheet mounting later never closes another sheet as if after a reload', async () => {
+    // Boot with nothing named: the settle runs and is done.
+    const first = render(<Sheet name="sheet:boot" />);
+    await afterSettle();
+    // Later another overlay's entry is on top (its own entry, not claimed at this instant: it is closing).
+    writeOverlayFragment('sheet:closing', 'push');
+    const back = vi.spyOn(window.history, 'back');
+    // A new sheet component mounts now (a picker appearing after a choice).
+    const later = render(<Sheet name="sheet:later" />);
+    await afterSettle();
+    expect(back, 'only a reload may close an unclaimed sheet; this was not a reload').not.toHaveBeenCalled();
+    first.unmount(); later.unmount();
+  });
+
+  it('steps back only once when two cleanups of the same entry land in one tick', async () => {
+    // academix-web Top up, 23 Dec 2026: choosing a method closed the picker and re-rendered it in the
+    // same tick; both cleanups stepped back, and the second step left the page.
+    function Twice() {
+      const [open, setOpen] = useState(false);
+      useOverlayRoute('sheet:twice', open, () => setOpen(false));
+      useOverlayRoute('sheet:twice', open, () => setOpen(false));
+      return (
+        <div>
+          <button onClick={() => setOpen(true)}>open</button>
+          <button onClick={() => setOpen(false)}>close</button>
+        </div>
+      );
+    }
+    const view = render(<Twice />);
+    await settle();
+    await act(async () => { view.getByText('open').click(); });
+    await settle();
+    const back = vi.spyOn(window.history, 'back');
+    await act(async () => { view.getByText('close').click(); });
+    await settle(80);
+    expect(back, 'one entry, one step back: a second step would leave the page').toHaveBeenCalledTimes(1);
+  });
+
   it('puts a restorable sheet back after a reload, and keeps its name', async () => {
     // What a reload leaves behind: the fragment, and nothing else.
     writeOverlayFragment('sheet:one', 'replace');

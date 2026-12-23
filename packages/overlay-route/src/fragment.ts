@@ -93,8 +93,16 @@ let _settleScheduled = false;
 
 export function settleOverlayFragment(): void {
   if (typeof window === 'undefined' || _settleScheduled) return;
-  if (parseFragment(window.location.hash).ours === null) return; // nothing named; nothing to do
+  /*
+   * Once per document, whatever the fragment says. This used to return early on a boot with no sheet
+   * named WITHOUT marking itself done, so it stayed armed: the first sheet component to mount later
+   * (a picker appearing after a choice) ran it while ANOTHER sheet was in the fragment and closing,
+   * took that for an unrestored sheet from a reload, and stepped back; with the closing sheet's own
+   * step, that left the page (academix-web Top up: choosing a payment method threw the person out to
+   * Payment, 23 Dec 2026).
+   */
   _settleScheduled = true;
+  if (parseFragment(window.location.hash).ours === null) return; // nothing named at boot; nothing to do
 
   let ran = false;
   const run = () => {

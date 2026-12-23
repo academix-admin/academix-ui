@@ -141,12 +141,29 @@ export function useOverlayRoute(
        * at once in development (found on JIMSteps' city picker, 19 Oct). The same race closed any
        * overlay reopened within the tick.
        */
+      /*
+       * And only ONCE per entry. Two cleanups can land in the same tick (the overlay closes and the
+       * parent re-renders it as the choice is applied); history.back() is asynchronous, so both
+       * timers still saw our entry on top and both stepped back, and the second step left the page:
+       * choosing a payment method in academix-web's Top up threw the person out to Payment
+       * (23 Dec 2026). The first step marks the entry as leaving; the mark clears when the browser
+       * confirms (popstate) or after a second.
+       */
       const ours = name;
       window.setTimeout(() => {
-        if (isOverlayClaimed(ours)) return;
+        if (isOverlayClaimed(ours) || leaving.has(ours)) return;
         const state = window.history.state as { axOverlay?: string } | null;
-        if (readOverlayFragment() === ours && state?.axOverlay === ours) window.history.back();
+        if (readOverlayFragment() === ours && state?.axOverlay === ours) {
+          leaving.add(ours);
+          const done = () => { leaving.delete(ours); window.removeEventListener('popstate', done); };
+          window.addEventListener('popstate', done);
+          window.setTimeout(done, 1000);
+          window.history.back();
+        }
       }, 0);
     };
   }, [name, open]);
 }
+
+/** Overlay entries already on their way off the stack (see the cleanup above). */
+const leaving = new Set<string>();
