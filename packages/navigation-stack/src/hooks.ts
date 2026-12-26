@@ -254,6 +254,8 @@ export function usePageLifecycle(
   const hasTriggeredInitialEnter = useRef(false);
   const hasOnEnterBeenCalled = useRef(false); // Track if onEnter has EVER been called for this page
   const isStackActive = useRef(true);
+  // A tab mounted hidden has not been shown yet, so its first showing is not a return.
+  const hasBeenShown = useRef(false);
 
   // Helper to check if stack is active in its group
   const isStackCurrentlyActive = () => {
@@ -457,6 +459,7 @@ export function usePageLifecycle(
     // Check if the page is currently visible in its group
     const wasActive = isStackActive.current;
     const isCurrentlyActive = groupContext.isActiveStack(groupStackId);
+    if (isCurrentlyActive) hasBeenShown.current = true;
 
     // Only fire events if page is the active page in its stack
     const currentTopPage = nav.peek();
@@ -467,9 +470,10 @@ export function usePageLifecycle(
     }
 
     // Stack became inactive (switched to another stack in group)
-    if (wasActive && !isCurrentlyActive && stableCallbacks.onPause) {
+    // Remembered with or without an onPause: a page that only listens for onResume still left.
+    if (wasActive && !isCurrentlyActive && (stableCallbacks.onPause || hasBeenShown.current)) {
       isStackActive.current = false;
-      stableCallbacks.onPause({
+      stableCallbacks.onPause?.({
         stack: nav.getStack(),
         current: currentTopPage,
         reason: 'group-switch',

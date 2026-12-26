@@ -560,6 +560,14 @@ export function createApiFor(id: string, navLink: NavigationMap, syncHistory: bo
             });
           });
 
+          // The page we landed on has come back into view, as after a plain pop.
+          lifecycleManager.trigger('onResume', {
+            stack: regEntry.stack.slice(),
+            current: targetEntry,
+            previous: poppedEntries[poppedEntries.length - 1],
+            action: { type: 'popUntil', target: targetEntry }
+          });
+
           return true;
         }
         return false;
@@ -615,6 +623,14 @@ export function createApiFor(id: string, navLink: NavigationMap, syncHistory: bo
             previous: poppedEntry,
             action: { type: 'popToRoot', target: poppedEntry }
           });
+        });
+
+        // The page we landed on has come back into view, as after a plain pop.
+        lifecycleManager.trigger('onResume', {
+          stack: regEntry.stack.slice(),
+          current: targetEntry,
+          previous: poppedEntries[poppedEntries.length - 1],
+          action: { type: 'popToRoot', target: targetEntry }
         });
 
         return true;
@@ -1380,6 +1396,10 @@ export function createApiFor(id: string, navLink: NavigationMap, syncHistory: bo
       }
       if (currentTop) {
         lifecycleManager.trigger('onEnter', { stack: stackCopy, current: currentTop, previous: previousTop, action });
+      }
+      // Back onto a page that was underneath: pop() tells it, and the browser's Back or a phone's back gesture must too.
+      if (currentTop && previousStack.some((e) => e.uid === currentTop.uid)) {
+        lifecycleManager.trigger('onResume', { stack: stackCopy, current: currentTop, previous: previousTop, action });
       }
       regEntry.lastActiveEntry = currentTop;
 
