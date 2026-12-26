@@ -1,5 +1,11 @@
 # @academix-admin/navigation-stack
 
+## 1.15.1
+
+### Patch Changes
+
+- 24d83f3: `onResume` fires on every way back to a page, once. It was missed when a tab was returned to and the page had no `onPause`, on the browser's Back (and a phone's back gesture), and after `popToRoot` and `popUntil`; only `pop` told the page.
+
 ## 1.15.0
 
 ### Minor Changes
